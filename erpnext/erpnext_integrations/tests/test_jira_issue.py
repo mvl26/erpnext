@@ -115,3 +115,20 @@ class TestJiraIssue(FrappeTestCase):
 		with patch(JIRA_REQUEST, side_effect=FakeJira()):
 			result = jira_issue.refresh_jira_status("Task", self.task.name)
 		self.assertEqual(result["status"], "To Do")
+
+	def test_user_without_jira_role_is_refused(self):
+		user = "jira-no-role@example.com"
+		if not frappe.db.exists("User", user):
+			frappe.get_doc(
+				{"doctype": "User", "email": user, "first_name": "No Role", "send_welcome_email": 0}
+			).insert(ignore_permissions=True)
+		frappe.set_user(user)
+		try:
+			self.assertFalse(jira_issue.get_jira_defaults()["can_use"])
+			with patch(JIRA_REQUEST, side_effect=FakeJira()) as fake:
+				self.assertRaises(
+					frappe.PermissionError, jira_issue.create_jira_issue, "Task", self.task.name
+				)
+			fake.assert_not_called()
+		finally:
+			frappe.set_user("Administrator")

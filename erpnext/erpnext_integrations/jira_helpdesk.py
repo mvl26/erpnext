@@ -95,12 +95,14 @@ async function setupForm({ doc, call, createToast }) {
 		});
 
 	if (doc.jira_issue_key) {
+		const open = {
+			label: "Jira " + doc.jira_issue_key + (doc.jira_status ? " · " + doc.jira_status : ""),
+			onClick: () => window.open(doc.jira_issue_url, "_blank"),
+		};
+		if (!defaults.can_use) return { actions: [open] };
 		return {
 			actions: [
-				{
-					label: "Jira " + doc.jira_issue_key + (doc.jira_status ? " · " + doc.jira_status : ""),
-					onClick: () => window.open(doc.jira_issue_url, "_blank"),
-				},
+				open,
 				{
 					label: "Làm mới Jira",
 					onClick: async () => {
@@ -116,6 +118,9 @@ async function setupForm({ doc, call, createToast }) {
 			],
 		};
 	}
+
+	// chỉ Jira User / Jira Manager được đẩy dữ liệu sang Jira
+	if (!defaults.can_use) return { actions: [] };
 
 	return {
 		actions: [

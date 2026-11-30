@@ -19,7 +19,7 @@
 | Field Jira trên Task | `erpnext/projects/doctype/task/task.json` |
 | Nút Jira trên form Task | `erpnext/projects/doctype/task/task.js` |
 | Job 15 phút + after_migrate | `erpnext/hooks.py` |
-| Phân quyền Jira Settings (`g1_only`) | `erpnext/access/permissions/matrix/doctypes_erpnext_setup.json` |
+| Vai trò **Jira Manager** / **Jira User** và quyền | `erpnext/access/permissions/matrix/` (`roles.json`, `doctypes_erpnext_setup.json`, `doctypes_erpnext_finance.json`, `reports_ui.json`) |
 | Test | `jira_settings/test_jira_settings.py`, `erpnext_integrations/tests/` |
 
 ## Thiết kế chính
@@ -60,7 +60,7 @@ Chạy trên bench (`/home/miyano/frappe-bench`):
 4. `bench --site miyano clear-cache`
 
 Sau đó cấu hình:
-1. Vào **Jira Settings** (chỉ System Manager mở được), tick Enabled.
+1. Vào **Jira Settings** (chỉ Administrator và người có vai trò **Jira Manager** sửa được), tick Enabled.
 2. Nhập Site URL, email của tài khoản bot, API token và ngày hết hạn token.
 3. Nhập **Default Project Key** và **Default Issue Type**.
 4. Bấm Save, rồi bấm **Test Connection**.
@@ -77,6 +77,17 @@ Sau đó cấu hình:
 
 **Lưu ý:** issue mới tạo nằm ở **Backlog** nếu project Jira dùng Scrum. Muốn issue lên board thì kéo vào sprint.
 
+## Phân quyền
+
+| Vai trò | Được làm |
+|---|---|
+| **Jira Manager** | Sửa Jira Settings, Test Connection, nút "Đồng bộ từ Jira"; xem Jira Issue; tạo issue / làm mới |
+| **Jira User** | Nút "Tạo issue Jira" / "Làm mới" trên Task và HD Ticket; xem Jira Issue |
+| Projects User / Manager | Xem Jira Issue và trang Jira; thấy link mở issue nhưng không tạo được |
+| Khác | Không thấy nút Jira, không vào được Jira Settings |
+
+Cấp quyền: Administrator mở **User** → tab **Roles & Permissions** → tick **Jira Manager** / **Jira User** → Save. Lưu ý: user có **Role Profile** thì vai trò bị đặt lại theo profile khi lưu — bỏ profile hoặc thêm vai trò vào profile (ma trận `roles.json`).
+
 ## Xử lý sự cố (IT)
 
 | Hiện tượng / thông báo | Nguyên nhân | Cách xử lý |
@@ -88,7 +99,7 @@ Sau đó cấu hình:
 | "Jira đang giới hạn tần suất gọi" (429) | Gọi quá nhiều trong thời gian ngắn | Đợi vài phút, job định kỳ sẽ tự chạy lại |
 | Hết thời gian chờ / không kết nối được | Server ERP không ra được Internet | Kiểm tra mạng và proxy ra `*.atlassian.net` |
 | Trạng thái trên ERP lệch với Jira | Scheduler tắt, hoặc chưa tới chu kỳ 15 phút | `bench --site miyano scheduler status`; bấm Làm mới trên chứng từ; xem Error Log "Jira status sync failed" |
-| Không thấy nút Jira | Jira Settings chưa Enabled, hoặc người dùng không có quyền ghi chứng từ | Bật Enabled; với Helpdesk kiểm tra HD Form Script "Miyano Jira Actions" còn Enabled |
+| Không thấy nút Jira | Jira Settings chưa Enabled, người dùng thiếu vai trò **Jira User**, hoặc không có quyền ghi chứng từ | Bật Enabled; gán vai trò Jira User (User → Roles & Permissions); với Helpdesk kiểm tra HD Form Script "Miyano Jira Actions" còn Enabled |
 | Đã có issue nhưng muốn tạo lại | ERP chặn tạo trùng | Xóa trắng các field Jira trên chứng từ (System Manager), đổi hoặc xóa nhãn `erp-…` trên issue cũ, rồi tạo lại |
 
 **Token có hạn.** Token hiện tại hết hạn ngày 30/11/2027. Phải đổi token trước ngày ghi ở ô Token Expiry trong Jira Settings.

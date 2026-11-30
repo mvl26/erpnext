@@ -80,6 +80,7 @@ erpnext.projects.setup_jira_buttons = function (frm) {
 				},
 				group
 			);
+			if (!defaults.can_use) return;
 			frm.add_custom_button(
 				__("Làm mới trạng thái"),
 				() => {
@@ -102,7 +103,7 @@ erpnext.projects.setup_jira_buttons = function (frm) {
 			return;
 		}
 
-		if (!frm.perm[0] || !frm.perm[0].write) return;
+		if (!defaults.can_use || !frm.perm[0] || !frm.perm[0].write) return;
 		frm.add_custom_button(
 			__("Tạo issue Jira"),
 			() => {

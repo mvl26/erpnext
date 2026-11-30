@@ -3,7 +3,7 @@
 
 frappe.listview_settings["Jira Issue"] = {
 	onload(listview) {
-		if (!frappe.user.has_role(["System Manager", "Projects Manager"])) return;
+		if (!frappe.user.has_role("Jira Manager")) return;
 		listview.page.add_inner_button(__("Đồng bộ từ Jira"), () => {
 			frappe
 				.call({

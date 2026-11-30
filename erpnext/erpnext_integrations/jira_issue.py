@@ -29,6 +29,9 @@ from erpnext.erpnext_integrations.doctype.jira_settings.jira_settings import (
 SUMMARY_MAX = 255
 SEARCH_BATCH = 50
 
+# Vai trò được tạo issue / làm mới trạng thái (Jira Manager cấu hình, cũng được dùng)
+JIRA_USER_ROLES = ("Jira User", "Jira Manager")
+
 # Mức ưu tiên ERP → tên priority mặc định của Jira Cloud
 PRIORITY_MAP = {"Low": "Low", "Medium": "Medium", "High": "High", "Urgent": "Highest"}
 
@@ -65,12 +68,18 @@ def get_jira_defaults():
 	"""Cho form biết có hiện nút Jira không. Không trả thông tin xác thực."""
 	return {
 		"enabled": bool(frappe.db.get_single_value("Jira Settings", "enabled")),
+		"can_use": can_use_jira(),
 		"default_project_key": frappe.db.get_single_value("Jira Settings", "default_project_key"),
 	}
 
 
+def can_use_jira(user: str | None = None) -> bool:
+	return bool(set(frappe.get_roles(user)) & set(JIRA_USER_ROLES))
+
+
 @frappe.whitelist()
 def create_jira_issue(doctype: str, name: str, project_key: str | None = None):
+	frappe.only_for(JIRA_USER_ROLES)
 	_check_source(doctype)
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("write")
@@ -103,6 +112,7 @@ def create_jira_issue(doctype: str, name: str, project_key: str | None = None):
 
 @frappe.whitelist()
 def refresh_jira_status(doctype: str, name: str):
+	frappe.only_for(JIRA_USER_ROLES)
 	_check_source(doctype)
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("read")

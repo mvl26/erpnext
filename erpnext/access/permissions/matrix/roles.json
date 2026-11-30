@@ -260,6 +260,20 @@
 			],
 			"desk_access": 0,
 			"is_new": false
+		},
+		"JM": {
+			"names": [
+				"Jira Manager"
+			],
+			"desk_access": 1,
+			"is_new": true
+		},
+		"JU": {
+			"names": [
+				"Jira User"
+			],
+			"desk_access": 1,
+			"is_new": true
 		}
 	},
 	"packs": {

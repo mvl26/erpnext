@@ -271,7 +271,10 @@
 			"state": "g1_only"
 		},
 		"Jira Settings": {
-			"state": "g1_only"
+			"state": "matrix",
+			"perms": {
+				"JM": "RW"
+			}
 		},
 		"Bulk Transaction Log": {
 			"state": "g1_only"

@@ -658,7 +658,9 @@
 			"state": "matrix",
 			"perms": {
 				"PJU": "R",
-				"PJM": "R"
+				"PJM": "R",
+				"JU": "R",
+				"JM": "R"
 			}
 		},
 		"Timesheet": {

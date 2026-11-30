@@ -45,7 +45,7 @@ def sync_jira_issues():
 
 @frappe.whitelist()
 def sync_now():
-	frappe.only_for(("System Manager", "Projects Manager"))
+	frappe.only_for("Jira Manager")
 	return pull_issues()
 
 
