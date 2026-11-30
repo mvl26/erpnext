@@ -270,6 +270,9 @@
 		"Plaid Settings": {
 			"state": "g1_only"
 		},
+		"Jira Settings": {
+			"state": "g1_only"
+		},
 		"Bulk Transaction Log": {
 			"state": "g1_only"
 		},

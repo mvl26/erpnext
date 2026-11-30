@@ -114,6 +114,8 @@ after_migrate = [
 	"erpnext.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (cờ `mvl_rbac_enabled`, tắt thì không làm gì).
 	"erpnext.access.permissions.sync.after_migrate",
+	# field Jira + nút Jira (HD Form Script) trên HD Ticket — bỏ qua nếu chưa cài helpdesk
+	"erpnext.erpnext_integrations.jira_helpdesk.after_migrate",
 ]
 
 boot_session = "erpnext.startup.boot.boot_session"
@@ -702,6 +704,10 @@ scheduler_events = {
 	"cron": {
 		"0/15 * * * *": [
 			"erpnext.manufacturing.doctype.bom_update_log.bom_update_log.resume_bom_cost_update_jobs",
+			# kéo trạng thái issue Jira về các chứng từ đã tạo issue (Jira Settings)
+			"erpnext.erpnext_integrations.jira_issue.sync_jira_statuses",
+			# kéo issue Jira (tạo/sửa trên Jira) về mục Jira Issue
+			"erpnext.erpnext_integrations.jira_sync.sync_jira_issues",
 		],
 		"0/30 * * * *": [
 			"erpnext.utilities.doctype.video.video.update_youtube_data",

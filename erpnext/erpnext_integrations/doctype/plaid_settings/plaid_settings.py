@@ -268,7 +268,7 @@ def new_bank_transaction(transaction):
 	if transaction["category"]:
 		try:
 			tags += transaction["category"]
-			tags += [f'Plaid Cat. {transaction["category_id"]}']
+			tags += [f"Plaid Cat. {transaction['category_id']}"]
 		except KeyError:
 			pass
 

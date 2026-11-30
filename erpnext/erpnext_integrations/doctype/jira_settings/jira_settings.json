@@ -1,0 +1,148 @@
+{
+ "actions": [],
+ "creation": "2026-11-30 10:00:00.000000",
+ "description": "K\u1ebft n\u1ed1i ERP v\u1edbi Jira Cloud b\u1eb1ng email + API token",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "section_break_auth",
+  "site_url",
+  "auth_email",
+  "api_token",
+  "token_expiry",
+  "column_break_status",
+  "connection_status",
+  "connected_as",
+  "last_tested",
+  "section_break_defaults",
+  "default_project_key",
+  "default_issue_type",
+  "section_break_sync",
+  "sync_project_keys",
+  "last_issue_sync"
+ ],
+ "fields": [
+  {
+   "default": "0",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "fieldname": "section_break_auth",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "description": "V\u00ed d\u1ee5: https://miyano.atlassian.net",
+   "fieldname": "site_url",
+   "fieldtype": "Data",
+   "label": "Jira Site URL",
+   "mandatory_depends_on": "enabled",
+   "options": "URL"
+  },
+  {
+   "description": "Email c\u1ee7a t\u00e0i kho\u1ea3n Atlassian \u0111\u00e3 t\u1ea1o API token",
+   "fieldname": "auth_email",
+   "fieldtype": "Data",
+   "label": "Account Email",
+   "mandatory_depends_on": "enabled",
+   "options": "Email"
+  },
+  {
+   "fieldname": "api_token",
+   "fieldtype": "Password",
+   "label": "API Token",
+   "length": 512,
+   "mandatory_depends_on": "enabled"
+  },
+  {
+   "description": "Ng\u00e0y h\u1ebft h\u1ea1n hi\u1ec3n th\u1ecb t\u1ea1i id.atlassian.com \u2192 B\u1ea3o m\u1eadt \u2192 Token API",
+   "fieldname": "token_expiry",
+   "fieldtype": "Date",
+   "label": "Token Expiry"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "connection_status",
+   "fieldtype": "Data",
+   "label": "Connection Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "connected_as",
+   "fieldtype": "Data",
+   "label": "Connected As",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_tested",
+   "fieldtype": "Datetime",
+   "label": "Last Tested",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_defaults",
+   "fieldtype": "Section Break",
+   "label": "Defaults"
+  },
+  {
+   "description": "Project Jira m\u1eb7c \u0111\u1ecbnh khi t\u1ea1o issue t\u1eeb ERP, v\u00ed d\u1ee5 AIHW",
+   "fieldname": "default_project_key",
+   "fieldtype": "Data",
+   "label": "Default Project Key"
+  },
+  {
+   "default": "Task",
+   "description": "T\u00ean lo\u1ea1i issue tr\u00ean Jira (Task, Bug, Story...)",
+   "fieldname": "default_issue_type",
+   "fieldtype": "Data",
+   "label": "Default Issue Type"
+  },
+  {
+   "fieldname": "section_break_sync",
+   "fieldtype": "Section Break",
+   "label": "Jira \u2192 ERP"
+  },
+  {
+   "description": "C\u00e1c project Jira k\u00e9o issue v\u1ec1 m\u1ee5c Jira Issue, c\u00e1ch nhau b\u1eb1ng d\u1ea5u ph\u1ea9y (v\u00ed d\u1ee5 AIHW, PROJ). \u0110\u1ec3 tr\u1ed1ng th\u00ec d\u00f9ng Default Project Key.",
+   "fieldname": "sync_project_keys",
+   "fieldtype": "Small Text",
+   "label": "Sync Project Keys"
+  },
+  {
+   "description": "L\u1ea7n k\u00e9o issue g\u1ea7n nh\u1ea5t. X\u00f3a tr\u1eafng \u0111\u1ec3 l\u1ea7n sau k\u00e9o l\u1ea1i to\u00e0n b\u1ed9.",
+   "fieldname": "last_issue_sync",
+   "fieldtype": "Datetime",
+   "label": "Last Issue Sync"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-30 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "ERPNext Integrations",
+ "name": "Jira Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

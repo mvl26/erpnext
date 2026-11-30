@@ -53,7 +53,14 @@
   "lft",
   "rgt",
   "old_parent",
-  "template_task"
+  "template_task",
+  "sb_jira",
+  "jira_project_key",
+  "jira_issue_key",
+  "jira_issue_url",
+  "column_break_jira",
+  "jira_status",
+  "jira_last_synced"
  ],
  "fields": [
   {
@@ -401,6 +408,54 @@
    "fieldtype": "Data",
    "hidden": 1,
    "label": "Template Task"
+  },
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "jira_issue_key",
+   "fieldname": "sb_jira",
+   "fieldtype": "Section Break",
+   "label": "Jira"
+  },
+  {
+   "description": "M\u00e3 project tr\u00ean Jira, v\u00ed d\u1ee5 AIHW. \u0110\u1ec3 tr\u1ed1ng \u0111\u1ec3 d\u00f9ng m\u1eb7c \u0111\u1ecbnh trong Jira Settings",
+   "fieldname": "jira_project_key",
+   "fieldtype": "Data",
+   "label": "Jira Project Key",
+   "no_copy": 1
+  },
+  {
+   "fieldname": "jira_issue_key",
+   "fieldtype": "Data",
+   "label": "Jira Issue",
+   "no_copy": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "jira_issue_url",
+   "fieldtype": "Data",
+   "label": "Jira Link",
+   "no_copy": 1,
+   "options": "URL",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_jira",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "jira_status",
+   "fieldtype": "Data",
+   "label": "Jira Status",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "jira_last_synced",
+   "fieldtype": "Datetime",
+   "label": "Jira Last Synced",
+   "no_copy": 1,
+   "read_only": 1
   }
  ],
  "icon": "fa fa-check",
@@ -408,7 +463,7 @@
  "is_tree": 1,
  "links": [],
  "max_attachments": 20,
- "modified": "2026-09-24 16:02:22.961238",
+ "modified": "2026-11-30 12:00:00.000000",
  "modified_by": "hieu.cv2@miyano.com.vn",
  "module": "Projects",
  "name": "Task",
