@@ -112,11 +112,17 @@ after_migrate = [
 	# tự phục hồi đó. `erpnext.warehouse_operations.tests.test_app_khoi_dong` khoá việc
 	# này còn trong danh sách.
 	"erpnext.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
-	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (cờ `mvl_rbac_enabled`, tắt thì không làm gì).
-	"erpnext.access.permissions.sync.after_migrate",
+	# vai trò Jira Manager / Jira User (site tắt RBAC vẫn cần) — trước RBAC sync
+	"erpnext.erpnext_integrations.jira_setup.ensure_roles",
 	# field Jira + nút Jira (HD Form Script) trên HD Ticket — bỏ qua nếu chưa cài helpdesk
 	"erpnext.erpnext_integrations.jira_helpdesk.after_migrate",
+	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (cờ `mvl_rbac_enabled`, tắt thì không làm gì).
+	"erpnext.access.permissions.sync.after_migrate",
 ]
+
+# Vai trò Jira phải có trước khi migrate đồng bộ JSON của Jira Settings / Jira Issue /
+# Workspace Jira (các dòng quyền trỏ tới vai trò đó).
+before_migrate = ["erpnext.erpnext_integrations.jira_setup.ensure_roles"]
 
 boot_session = "erpnext.startup.boot.boot_session"
 notification_config = "erpnext.startup.notifications.get_notification_config"
