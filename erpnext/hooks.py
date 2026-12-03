@@ -688,6 +688,13 @@ doc_events = {
 # Log / Comment trong danh sách mặc định của Frappe.
 ignore_links_on_delete = [
 	"Fast EInvoice Log",
+	# Nhật ký sự kiện của cổng khách hàng (app miyano_portal) ghi một dòng cho MỌI đơn bán
+	# hàng. Là nhật ký, không phải chứng từ: nếu để nó chặn thì không đơn đã hủy nào xoá
+	# được (`sales_order.xoa_don_da_huy`). Dòng nhật ký được giữ lại sau khi đơn bị xoá.
+	"Portal Nhat Ky Yeu Cau",
+	# Nhật ký gửi thông báo chuỗi cung ứng: cùng lý do — mỗi chứng từ có điểm thông báo đều
+	# để lại dòng nhật ký trỏ về nó.
+	"Supply Notification Dispatch Log",
 ]
 
 # function should expect the variable and doc as arguments

@@ -435,6 +435,10 @@ class SalesOrder(SellingController):
 		if self.get("reserve_stock"):
 			self.create_stock_reservation_entries()
 
+	def before_cancel(self):
+		super().before_cancel()
+		dat_trang_thai_workflow_khi_huy(self)
+
 	def on_cancel(self):
 		self.ignore_linked_doctypes = (
 			"GL Entry",
@@ -1896,3 +1900,77 @@ def get_work_order_items(sales_order, for_raw_material_request=0):
 @frappe.whitelist()
 def get_stock_reservation_status():
 	return frappe.db.get_single_value("Stock Settings", "enable_stock_reservation")
+
+
+def trang_thai_huy_cua_workflow(doctype: str = "Sales Order") -> tuple[str, list[str]] | None:
+	"""(trường state, các state `doc_status 2`) của workflow đang chạy; None nếu không có."""
+	from frappe.model.workflow import get_workflow_name
+
+	ten = get_workflow_name(doctype)
+	if not ten:
+		return None
+	workflow = frappe.get_cached_doc("Workflow", ten)
+	da_huy = [s.state for s in workflow.states if cint(s.doc_status) == 2]
+	if not da_huy:
+		return None
+	return workflow.workflow_state_field, da_huy
+
+
+def dat_trang_thai_workflow_khi_huy(doc) -> None:
+	"""Đưa đơn vừa Cancel sang state hủy của workflow đang chạy.
+
+	Frappe bỏ qua workflow khi Cancel (`Document.cancel` không chạy `validate_workflow`),
+	nên `workflow_state` đứng yên ở "Đã xác nhận" dù `docstatus` đã là 2. Đơn lệch như
+	vậy còn hiện nút chuyển trạng thái; bấm vào thì Frappe báo "Illegal Document Status".
+
+	Áp cho MỌI workflow của Sales Order, không phụ thuộc cờ RBAC — chốt
+	`access.workflow_guard.before_cancel` chỉ lo workflow thuộc ma trận RBAC. State hủy
+	đã có sẵn (đi qua bước chuyển của workflow) thì giữ nguyên.
+	"""
+	cau_hinh = trang_thai_huy_cua_workflow(doc.doctype)
+	if not cau_hinh:
+		return
+	truong, da_huy = cau_hinh
+	if doc.get(truong) not in da_huy:
+		doc.set(truong, da_huy[0])
+
+
+# Xoá đơn đã hủy: quyền Xoá của Sales Order không cấp cho vai trò nghiệp vụ nào trong ma
+# trận RBAC (đơn nháp và đơn đã duyệt không ai được xoá). Lối này mở riêng cho đơn ĐÃ HỦY.
+VAI_TRO_XOA_DON_DA_HUY = ("Sales Manager", "Sales Master Manager", "System Manager")
+
+
+def duoc_xoa_don_da_huy(user: str | None = None) -> bool:
+	return bool(set(VAI_TRO_XOA_DON_DA_HUY) & set(frappe.get_roles(user)))
+
+
+@frappe.whitelist()
+def xoa_don_da_huy(name: str) -> None:
+	"""Xoá một Sales Order ĐÃ HỦY (`docstatus 2`).
+
+	Chỉ trưởng bộ phận kinh doanh hoặc quản trị hệ thống, và người đó phải đọc được đơn.
+	Còn chứng từ khác trỏ tới đơn thì Frappe chặn (`LinkExistsError`) và nêu tên chứng từ:
+	phải xử lý chứng từ liên kết trước, không xoá đè.
+	"""
+	if not duoc_xoa_don_da_huy():
+		frappe.throw(
+			_("Chỉ Trưởng bộ phận kinh doanh hoặc Quản trị hệ thống được xoá đơn bán hàng đã hủy."),
+			frappe.PermissionError,
+		)
+	doc = frappe.get_doc("Sales Order", name)
+	doc.check_permission("read")
+	if doc.docstatus != 2:
+		frappe.throw(_("Chỉ xoá được đơn bán hàng đã hủy. Đơn {0} chưa hủy.").format(name))
+
+	try:
+		frappe.delete_doc("Sales Order", name, ignore_permissions=True)
+	except frappe.LinkExistsError as e:
+		frappe.clear_last_message()
+		frappe.throw(
+			_("Không xoá được đơn {0} vì còn chứng từ liên kết: {1}<br>Hãy hủy hoặc xoá chứng từ đó trước.").format(
+				name, str(e)
+			),
+			frappe.LinkExistsError,
+			title=_("Còn chứng từ liên kết"),
+		)
+

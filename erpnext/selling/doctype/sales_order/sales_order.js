@@ -55,6 +55,35 @@ frappe.ui.form.on("Sales Order", {
 	},
 
 	refresh: function (frm) {
+		// Đơn đã hủy: trưởng bộ phận kinh doanh xoá được (quyền Xoá chuẩn không cấp cho ai).
+		// Vai trò và điều kiện kiểm lại ở server: `sales_order.xoa_don_da_huy`.
+		if (
+			frm.doc.docstatus === 2 &&
+			["Sales Manager", "Sales Master Manager", "System Manager"].some((r) =>
+				frappe.user.has_role(r)
+			)
+		) {
+			frm.add_custom_button(__("Xoá đơn đã hủy"), () => {
+				frappe.confirm(
+					__("Xoá hẳn đơn bán hàng đã hủy {0}? Không khôi phục được.", [frm.doc.name.bold()]),
+					() => {
+						frappe
+							.xcall("erpnext.selling.doctype.sales_order.sales_order.xoa_don_da_huy", {
+								name: frm.doc.name,
+							})
+							.then(() => {
+								frappe.show_alert({
+									message: __("Đã xoá đơn {0}", [frm.doc.name]),
+									indicator: "green",
+								});
+								frappe.model.clear_doc(frm.doctype, frm.docname);
+								frappe.set_route("List", "Sales Order");
+							});
+					}
+				);
+			});
+		}
+
 		if (frm.doc.docstatus === 1) {
 			if (
 				frm.doc.status !== "Closed" &&
