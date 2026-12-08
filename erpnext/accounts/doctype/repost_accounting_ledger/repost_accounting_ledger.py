@@ -207,12 +207,14 @@ def start_repost(account_repost_doc=str) -> None:
 
 
 def get_allowed_types_from_settings(child_doc: bool = False):
-	repost_docs = [
-		x.document_type
-		for x in frappe.db.get_all(
-			"Repost Allowed Types", filters={"allowed": True}, fields=["distinct(document_type)"]
+	# Frappe >= 15.116 rejects `fields=["distinct(...)"]` ("Function distinct is not allowed in this
+	# query"), which broke opening any Repost Accounting Ledger. Pluck and de-dupe in Python instead,
+	# keeping the first occurrence's order (same as upstream erpnext version-15).
+	repost_docs = list(
+		dict.fromkeys(
+			frappe.db.get_all("Repost Allowed Types", filters={"allowed": True}, pluck="document_type")
 		)
-	]
+	)
 	result = repost_docs
 
 	if repost_docs and child_doc:
@@ -283,8 +285,7 @@ def get_repost_allowed_types(doctype, txt, searchfield, start, page_len, filters
 	if txt:
 		filters.update({"document_type": ("like", f"%{txt}%")})
 
-	if allowed_types := frappe.db.get_all(
-		"Repost Allowed Types", filters=filters, fields=["distinct(document_type)"], as_list=1
-	):
-		return allowed_types
-	return []
+	# no `distinct(...)` in fields (rejected by Frappe >= 15.116); de-dupe here, keep the
+	# `as_list` shape the link-field search expects: [[doctype], ...]
+	allowed_types = frappe.db.get_all("Repost Allowed Types", filters=filters, pluck="document_type")
+	return [[dt] for dt in dict.fromkeys(allowed_types)]
